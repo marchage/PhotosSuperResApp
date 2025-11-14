@@ -172,6 +172,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 985F1DC82EC685D600C04188 /* Build configuration list for PBXNativeTarget "SuperRes Extension" */;
 			buildPhases = (
+				98BUMPVER000000000001 /* Bump CFBundleVersion (extension) */,
 				985F1DB32EC685D500C04188 /* Sources */,
 				985F1DB42EC685D500C04188 /* Frameworks */,
 				985F1DB52EC685D500C04188 /* Resources */,
@@ -229,6 +230,25 @@
 /* End PBXProject section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		98BUMPVER000000000001 /* Bump CFBundleVersion (extension) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bump CFBundleVersion (extension)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nINFO_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nNEW_BUILD=\"$(/bin/date +%Y%m%d%H%M%S)\"\nif [ -f \"$INFO_PLIST\" ]; then\n  /usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $NEW_BUILD\" \"$INFO_PLIST\" \\|| /usr/libexec/PlistBuddy -c \"Add :CFBundleVersion string $NEW_BUILD\" \"$INFO_PLIST\" || true\nfi\n";
+		};
 		98AUTOINSTALL000000000001 /* Auto-Install to ~/Applications */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -246,7 +266,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\necho \"📦 Installing PhotosSuperResApp...\"\nrm -rf \"$HOME/Applications/PhotosSuperResApp.app\"\ncp -R \"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\" \"$HOME/Applications/\"\necho \"🔌 Registering extension...\"\npluginkit -a \"$HOME/Applications/PhotosSuperResApp.app\" || echo \"⚠️ pluginkit failed (may need manual registration)\"\necho \"✅ Installed to ~/Applications/PhotosSuperResApp.app\"\necho \"⚠️ Important: Launch the app FIRST before using the extension in Photos!\"\n";
+			shellScript = "set -e\nAPP=\"$HOME/Applications/PhotosSuperResApp.app\"\necho \"📦 Installing PhotosSuperResApp...\"\nrm -rf \"$APP\"\ncp -R \"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\" \"$HOME/Applications/\"\n\n# Best-effort: clear old registrations to avoid caching weirdness\necho \"🧹 Cleaning previous SuperRes registrations (best-effort)...\"\npluginkit -m -A | grep -i superres | awk '{print $1}' | while read -r PLUG; do\n  [ -n \"$PLUG\" ] && pluginkit -r \"$PLUG\" || true\ndone || true\n\n# Register extension(s) from the freshly installed host\necho \"🔌 Registering extension...\"\npluginkit -a \"$APP\" || echo \"⚠️ pluginkit failed (may need manual registration)\"\n\n# Quit Photos to force reload on next launch\necho \"🧯 Quitting Photos (if running)...\"\nosascript -e 'try\n  tell application \"Photos\" to quit\nend try' >/dev/null 2>&1 || true\n\n# Done\necho \"✅ Installed to ~/Applications/PhotosSuperResApp.app\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
