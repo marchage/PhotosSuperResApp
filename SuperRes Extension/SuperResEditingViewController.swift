@@ -50,6 +50,20 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
         btn.bezelStyle = .rounded
         return btn
     }()
+    
+    private lazy var progressIndicator: NSProgressIndicator = {
+        let indicator = NSProgressIndicator()
+        indicator.style = .spinning
+        indicator.isHidden = true
+        return indicator
+    }()
+    
+    private lazy var statusLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "")
+        label.isHidden = true
+        label.alignment = .center
+        return label
+    }()
 
     override func loadView() {
         self.view = NSView()
@@ -71,6 +85,8 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
         controls.addArrangedSubview(applyButton)
 
         stack.addArrangedSubview(controls)
+        stack.addArrangedSubview(progressIndicator)
+        stack.addArrangedSubview(statusLabel)
         stack.addArrangedSubview(previewImageView)
 
         view.addSubview(stack)
@@ -105,43 +121,69 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
         guard let input = input, let ci = ciInput else {
             completionHandler(nil); return
         }
-        var config = selectedPreset.config
-        let recommended = SuperRes.recommendedScale(for: ci.extent, desiredScale: config.scale, maxOutputDimension: maxDimension)
-        config.scale = recommended
-        config.maxOutputDimension = maxDimension
-        let outCI = processor.upscale(ciImage: ci, config: config)
-        let output = PHContentEditingOutput(contentEditingInput: input)
+        
+        // Show processing UI
+        DispatchQueue.main.async {
+            self.setProcessing(true, status: "Processing SuperRes...")
+        }
+        
+        DispatchQueue.global(qos: .userInitiated).async {
+            var config = self.selectedPreset.config
+            let recommended = SuperRes.recommendedScale(for: ci.extent, desiredScale: config.scale, maxOutputDimension: self.maxDimension)
+            config.scale = recommended
+            config.maxOutputDimension = self.maxDimension
+            
+            DispatchQueue.main.async {
+                self.statusLabel.stringValue = "Upscaling image..."
+            }
+            
+            let outCI = self.processor.upscale(ciImage: ci, config: config)
+            let output = PHContentEditingOutput(contentEditingInput: input)
 
-        let ctx = CIContext()
-        guard let cg = ctx.createCGImage(outCI, from: outCI.extent) else { completionHandler(nil); return }
+            DispatchQueue.main.async {
+                self.statusLabel.stringValue = "Rendering output..."
+            }
+            
+            let ctx = CIContext()
+            guard let cg = ctx.createCGImage(outCI, from: outCI.extent) else {
+                DispatchQueue.main.async {
+                    self.setProcessing(false, status: "Failed to render image")
+                }
+                completionHandler(nil)
+                return
+            }
 
-        // Persist result with source metadata
-        do {
-            try ImageWriter.write(cg, to: output.renderedContentURL, sourceURL: input.fullSizeImageURL)
-            let adjustmentPayload: [String: String] = ["preset": "crisp", "scale": "\(config.scale)"]
-            output.adjustmentData = PHAdjustmentData(
-                formatIdentifier: "com.example.superres",
-                formatVersion: "1.0",
-                data: try JSONEncoder().encode(adjustmentPayload)
-            )
-            completionHandler(output)
-        } catch {
-            completionHandler(nil)
+            // Persist result with source metadata
+            do {
+                DispatchQueue.main.async {
+                    self.statusLabel.stringValue = "Writing file..."
+                }
+                
+                try ImageWriter.write(cg, to: output.renderedContentURL, sourceURL: input.fullSizeImageURL)
+                let adjustmentPayload: [String: String] = ["preset": "crisp", "scale": "\(config.scale)"]
+                output.adjustmentData = PHAdjustmentData(
+                    formatIdentifier: "com.example.superres",
+                    formatVersion: "1.0",
+                    data: try JSONEncoder().encode(adjustmentPayload)
+                )
+                
+                DispatchQueue.main.async {
+                    self.setProcessing(false, status: "✓ Complete!")
+                }
+                
+                completionHandler(output)
+            } catch {
+                DispatchQueue.main.async {
+                    self.setProcessing(false, status: "Error: \(error.localizedDescription)")
+                }
+                completionHandler(nil)
+            }
         }
     }
 
     func cancelContentEditing() { }
     
     var shouldShowCancelConfirmation: Bool { false }
-    
-    func finishContentEditing(completionHandler: @escaping ((PHContentEditingOutput?) -> Void)) async {
-        await withCheckedContinuation { continuation in
-            finishContentEditing { output in
-                completionHandler(output)
-                continuation.resume()
-            }
-        }
-    }
 
     // MARK: - Actions
     @objc private func presetChanged() {
@@ -168,5 +210,28 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
             img.addRepresentation(rep)
             previewImageView.image = img
         }
+    }
+    
+    private func setProcessing(_ isProcessing: Bool, status: String) {
+        progressIndicator.isHidden = !isProcessing
+        statusLabel.isHidden = false
+        statusLabel.stringValue = status
+        
+        if isProcessing {
+            progressIndicator.startAnimation(nil)
+        } else {
+            progressIndicator.stopAnimation(nil)
+            // Hide status after a delay if successful
+            if status.contains("✓") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    self.statusLabel.isHidden = true
+                }
+            }
+        }
+        
+        // Disable controls during processing
+        presetPopup.isEnabled = !isProcessing
+        dimensionField.isEnabled = !isProcessing
+        applyButton.isEnabled = !isProcessing
     }
 }
