@@ -11,6 +11,14 @@ import PhotosUI
 import CoreImage
 import SuperResCore
 
+// Helper extension for constraint priorities
+extension NSLayoutConstraint {
+    func withPriority(_ priority: NSLayoutConstraint.Priority) -> NSLayoutConstraint {
+        self.priority = priority
+        return self
+    }
+}
+
 class PhotoEditingViewController: NSViewController, PHContentEditingController {
 
     var input: PHContentEditingInput?
@@ -27,22 +35,82 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
     private var scale4xButton: NSButton!
     private var scale8xButton: NSButton!
     
+    override var preferredContentSize: NSSize {
+        get {
+            // Request a large size from Photos to fill the editing area
+            let size = NSSize(width: 1000, height: 800)
+            print("📏 preferredContentSize getter called, returning \(size)")
+            return size
+        }
+        set {
+            print("📏 preferredContentSize setter called with: \(newValue)")
+            super.preferredContentSize = newValue
+            // Update view size to match what Photos is offering
+            if newValue.width > 0 && newValue.height > 0 {
+                view.setFrameSize(newValue)
+                view.needsLayout = true
+            }
+        }
+    }
+    
+    override init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        print("🎬 PhotoEditingViewController init(nibName:bundle:)")
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        print("🎬 PhotoEditingViewController init(coder:)")
+    }
+    
     override func loadView() {
-        // Create the main view
-        self.view = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
+        // Create the main view with autoresizing - start with a large size
+        let mainView = NSView(frame: NSRect(x: 0, y: 0, width: 1000, height: 800))
+        mainView.autoresizingMask = [.width, .height]
+        mainView.wantsLayer = true
+        mainView.layer?.backgroundColor = NSColor.black.cgColor
+        self.view = mainView
+        print("📦 loadView called - view frame: \(mainView.frame)")
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        print("🎬 PhotoEditingViewController viewDidLoad")
+        print("🎬 viewDidLoad - view frame: \(view.frame)")
         setupProgressUI()
+        
+        // Set a dark background to match Photos
+        view.wantsLayer = true
+        view.layer?.backgroundColor = NSColor.black.cgColor
+    }
+    
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        print("👁️ viewWillAppear - view frame: \(view.frame)")
+        // Update preferred content size when view appears
+        preferredContentSize = NSSize(width: 900, height: 700)
+    }
+    
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        print("✅ viewDidAppear - view frame: \(view.frame)")
+        
+        // Force the view to fill its container
+        if let window = view.window {
+            print("🪟 Window frame: \(window.frame)")
+            view.frame = window.contentView?.bounds ?? view.frame
+        }
     }
     
     private func setupProgressUI() {
         // Create a container for the top controls
         let controlsContainer = NSView()
         controlsContainer.translatesAutoresizingMaskIntoConstraints = false
+        controlsContainer.wantsLayer = true
         view.addSubview(controlsContainer)
+        
+        // Set high compression resistance to prevent controls from being hidden
+        controlsContainer.setContentHuggingPriority(.defaultHigh, for: .vertical)
+        controlsContainer.setContentCompressionResistancePriority(.required, for: .vertical)
         
         // Add scale selector label
         let scaleLabel = NSTextField(labelWithString: "Scale:")
@@ -100,18 +168,20 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
         previewImageView.imageScaling = .scaleProportionallyUpOrDown
         previewImageView.wantsLayer = true
         previewImageView.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        // Lower compression resistance so image view compresses before controls
+        previewImageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         view.addSubview(previewImageView)
         
-        // Layout constraints
+        // Layout constraints - anchor controls to BOTTOM instead of top for Photos compatibility
         NSLayoutConstraint.activate([
-            // Pin controls container to top with fixed height
-            controlsContainer.topAnchor.constraint(equalTo: view.topAnchor),
+            // Pin controls container to BOTTOM with fixed height (Photos extensions work better this way)
+            controlsContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             controlsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             controlsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            controlsContainer.heightAnchor.constraint(equalToConstant: 80),
+            controlsContainer.heightAnchor.constraint(greaterThanOrEqualToConstant: 80).withPriority(.required),
             
             // Controls within container
-            scaleLabel.topAnchor.constraint(equalTo: controlsContainer.topAnchor, constant: 12),
+            scaleLabel.bottomAnchor.constraint(equalTo: controlsContainer.bottomAnchor, constant: -44),
             scaleLabel.leadingAnchor.constraint(equalTo: controlsContainer.leadingAnchor, constant: 20),
             scaleLabel.widthAnchor.constraint(equalToConstant: 45),
             
@@ -130,20 +200,25 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
             applyButton.centerYAnchor.constraint(equalTo: scaleLabel.centerYAnchor),
             applyButton.trailingAnchor.constraint(equalTo: controlsContainer.trailingAnchor, constant: -20),
             
-            statusLabel.topAnchor.constraint(equalTo: scaleLabel.bottomAnchor, constant: 10),
+            statusLabel.bottomAnchor.constraint(equalTo: scaleLabel.topAnchor, constant: -10),
             statusLabel.centerXAnchor.constraint(equalTo: controlsContainer.centerXAnchor),
             statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: controlsContainer.leadingAnchor, constant: 20),
             statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: controlsContainer.trailingAnchor, constant: -20),
             
-            progressIndicator.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 6),
+            progressIndicator.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -6),
             progressIndicator.centerXAnchor.constraint(equalTo: controlsContainer.centerXAnchor),
+            progressIndicator.topAnchor.constraint(greaterThanOrEqualTo: controlsContainer.topAnchor, constant: 8),
             
-            // Image view fills remaining space below controls
-            previewImageView.topAnchor.constraint(equalTo: controlsContainer.bottomAnchor, constant: 8),
+            // Image view fills remaining space ABOVE controls
+            previewImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
             previewImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             previewImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            previewImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20)
+            previewImageView.bottomAnchor.constraint(equalTo: controlsContainer.topAnchor, constant: -8).withPriority(.defaultHigh)
         ])
+        
+        // Force layout immediately
+        view.layoutSubtreeIfNeeded()
+        print("✅ setupProgressUI complete - view frame: \(view.frame)")
     }
     
     @objc private func scaleChanged(_ sender: NSButton) {

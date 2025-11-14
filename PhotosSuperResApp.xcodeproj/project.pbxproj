@@ -245,8 +245,8 @@
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "set -e\\n# Kill Photos and related processes\\nkillall -9 Photos photoanalysisd photolibraryd 2>/dev/null || true\\n\\n# Remove old installation\\nrm -rf \\\"$HOME/Applications/PhotosSuperResApp.app\\\"\\n\\n# Copy new build\\ncp -R \\\"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\\\" \\\"$HOME/Applications/\\\"\\n\\n# Force plugin cache reset\\npluginkit -r \\\"$HOME/Applications/PhotosSuperResApp.app\\\" 2>/dev/null || true\\nsleep 1\\npluginkit -a \\\"$HOME/Applications/PhotosSuperResApp.app\\\" || true\\n\\necho \\\"\u2705 Auto-installed to ~/Applications - Restart Photos to use new version\\\"\\n\";
+			shellPath = /bin/sh;
+			shellScript = "set -e\necho \"📦 Installing PhotosSuperResApp...\"\nrm -rf \"$HOME/Applications/PhotosSuperResApp.app\"\ncp -R \"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\" \"$HOME/Applications/\"\necho \"🔌 Registering extension...\"\npluginkit -a \"$HOME/Applications/PhotosSuperResApp.app\" || echo \"⚠️ pluginkit failed (may need manual registration)\"\necho \"✅ Installed to ~/Applications/PhotosSuperResApp.app\"\necho \"⚠️ Important: Launch the app FIRST before using the extension in Photos!\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

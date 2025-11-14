@@ -11,8 +11,8 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;rm -rf &quot;$HOME/Applications/PhotosSuperResApp.app&quot;&#10;cp -R &quot;${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app&quot; &quot;$HOME/Applications/&quot;&#10;pluginkit -a &quot;$HOME/Applications/PhotosSuperResApp.app&quot;&#10;echo &quot;&#x2705; Installed to ~/Applications&quot;&#10;"
-               shellToInvoke = "bash">
+               scriptText = "# Auto-install to ~/Applications&amp;#10;set -e&amp;#10;echo &amp;quot;&#x1f4e6; Installing PhotosSuperResApp...&amp;quot;&amp;#10;rm -rf &amp;quot;$HOME/Applications/PhotosSuperResApp.app&amp;quot;&amp;#10;cp -R &amp;quot;${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app&amp;quot; &amp;quot;$HOME/Applications/&amp;quot;&amp;#10;echo &amp;quot;&#x1f50c; Registering extension...&amp;quot;&amp;#10;pluginkit -a &amp;quot;$HOME/Applications/PhotosSuperResApp.app&amp;quot; || echo &amp;quot;&#x26a0;&#xfe0f; pluginkit failed&amp;quot;&amp;#10;echo &amp;quot;&#x2705; Installed to ~/Applications/PhotosSuperResApp.app&amp;quot;&amp;#10;echo &amp;quot;&#x26a0;&#xfe0f; IMPORTANT: Launch the app FIRST before using extension in Photos!&amp;quot;&amp;#10;"
+               shellToInvoke = "/bin/sh">
             </ActionContent>
          </ExecutionAction>
       </PostActions>
