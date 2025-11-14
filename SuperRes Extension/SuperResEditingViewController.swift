@@ -55,19 +55,39 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
         let indicator = NSProgressIndicator()
         indicator.style = .spinning
         indicator.isHidden = true
+        indicator.controlSize = .regular
         return indicator
     }()
     
     private lazy var statusLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "")
-        label.isHidden = true
+        let label = NSTextField(labelWithString: "Ready")
+        label.isEditable = false
+        label.isBordered = false
+        label.backgroundColor = .clear
         label.alignment = .center
+        label.font = .systemFont(ofSize: 12)
         return label
     }()
 
+    override init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nil, bundle: nil)
+        print("🎬 SuperResEditingViewController init")
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        print("🎬 SuperResEditingViewController init from coder")
+    }
+
     override func loadView() {
+        print("📦 loadView called")
         self.view = NSView()
         buildLayout()
+    }
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        print("✅ viewDidLoad called")
     }
 
     private func buildLayout() {
@@ -118,34 +138,43 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
     }
 
     func finishContentEditing(completionHandler: @escaping (PHContentEditingOutput?) -> Void) {
+        print("🚀 finishContentEditing called")
+        
         guard let input = input, let ci = ciInput else {
-            completionHandler(nil); return
+            print("❌ No input or ciInput")
+            completionHandler(nil)
+            return
         }
         
-        // Show processing UI
-        DispatchQueue.main.async {
-            self.setProcessing(true, status: "Processing SuperRes...")
-        }
+        print("✅ Starting processing, showing UI")
+        // Show processing UI immediately on main thread
+        setProcessing(true, status: "Processing SuperRes...")
         
+        // Do the heavy lifting on background thread
         DispatchQueue.global(qos: .userInitiated).async {
+            print("🔧 Background processing started")
             var config = self.selectedPreset.config
             let recommended = SuperRes.recommendedScale(for: ci.extent, desiredScale: config.scale, maxOutputDimension: self.maxDimension)
             config.scale = recommended
             config.maxOutputDimension = self.maxDimension
             
             DispatchQueue.main.async {
+                print("📊 Upscaling...")
                 self.statusLabel.stringValue = "Upscaling image..."
+                self.statusLabel.isHidden = false
             }
             
             let outCI = self.processor.upscale(ciImage: ci, config: config)
             let output = PHContentEditingOutput(contentEditingInput: input)
 
             DispatchQueue.main.async {
+                print("🎨 Rendering...")
                 self.statusLabel.stringValue = "Rendering output..."
             }
             
             let ctx = CIContext()
             guard let cg = ctx.createCGImage(outCI, from: outCI.extent) else {
+                print("❌ Failed to create CGImage")
                 DispatchQueue.main.async {
                     self.setProcessing(false, status: "Failed to render image")
                 }
@@ -156,6 +185,7 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
             // Persist result with source metadata
             do {
                 DispatchQueue.main.async {
+                    print("💾 Writing file...")
                     self.statusLabel.stringValue = "Writing file..."
                 }
                 
@@ -167,12 +197,14 @@ final class SuperResEditingViewController: NSViewController, PHContentEditingCon
                     data: try JSONEncoder().encode(adjustmentPayload)
                 )
                 
+                print("✅ Processing complete!")
                 DispatchQueue.main.async {
                     self.setProcessing(false, status: "✓ Complete!")
                 }
                 
                 completionHandler(output)
             } catch {
+                print("❌ Error: \(error)")
                 DispatchQueue.main.async {
                     self.setProcessing(false, status: "Error: \(error.localizedDescription)")
                 }

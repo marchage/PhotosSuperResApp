@@ -19,6 +19,7 @@
 		985F1DCE2EC6873800C04188 /* SuperResCore in Frameworks */ = {isa = PBXBuildFile; productRef = 985F1DCD2EC6873800C04188 /* SuperResCore */; };
 		985F1DD02EC687A900C04188 /* SuperResEditingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985F1DCF2EC687A900C04188 /* SuperResEditingViewController.swift */; };
 		9879ADB72EC6E0F9008F1494 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 985F1DA82EC683C600C04188 /* Assets.xcassets */; };
+		9879ADB92EC6E5F4008F1494 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9879ADB82EC6E5F4008F1494 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 		985F1DC32EC685D600C04188 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		985F1DC42EC685D600C04188 /* SuperRes_Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SuperRes_Extension.entitlements; sourceTree = "<group>"; };
 		985F1DCF2EC687A900C04188 /* SuperResEditingViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SuperResEditingViewController.swift; sourceTree = "<group>"; };
+		9879ADB82EC6E5F4008F1494 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		98FAE2942EC6890D00E27852 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -136,6 +138,7 @@
 		985F1DBD2EC685D500C04188 /* SuperRes Extension */ = {
 			isa = PBXGroup;
 			children = (
+				9879ADB82EC6E5F4008F1494 /* Assets.xcassets */,
 				985F1DCF2EC687A900C04188 /* SuperResEditingViewController.swift */,
 				985F1DBE2EC685D500C04188 /* PhotoEditingViewController.swift */,
 				985F1DC02EC685D600C04188 /* PhotoEditingViewController.xib */,
@@ -242,6 +245,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9879ADB72EC6E0F9008F1494 /* Assets.xcassets in Resources */,
+				9879ADB92EC6E5F4008F1494 /* Assets.xcassets in Resources */,
 				985F1DC22EC685D600C04188 /* PhotoEditingViewController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -469,15 +473,16 @@
 		};
 		985F1DC92EC685D600C04188 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "SuperRes Extension/SuperRes_Extension.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = TDWHVYP98Z;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "SuperRes Extension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "SuperRes Extension";
+				buildSettings = {
+					ASSETCATALOG_COMPILER_APPICON_NAME = ExtensionIcon;
+					CODE_SIGN_ENTITLEMENTS = "SuperRes Extension/SuperRes_Extension.entitlements";
+					CODE_SIGN_STYLE = Automatic;
+					CURRENT_PROJECT_VERSION = 1;
+					DEVELOPMENT_TEAM = TDWHVYP98Z;
+					ENABLE_HARDENED_RUNTIME = YES;
+					GENERATE_INFOPLIST_FILE = YES;
+					INFOPLIST_FILE = "SuperRes Extension/Info.plist";
+					INFOPLIST_KEY_CFBundleDisplayName = SuperRes;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -496,6 +501,7 @@
 		985F1DCA2EC685D600C04188 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = ExtensionIcon;
 				CODE_SIGN_ENTITLEMENTS = "SuperRes Extension/SuperRes_Extension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -503,7 +509,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SuperRes Extension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "SuperRes Extension";
+				INFOPLIST_KEY_CFBundleDisplayName = SuperRes;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
