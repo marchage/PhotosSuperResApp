@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleDisplayName</key>
-	<string>SuperRes</string>
-	<key>CFBundleName</key>
-	<string>SuperRes</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
@@ -18,9 +14,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.photo-editing</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>SuperRes_Extension.PhotoEditingViewController</string>
-		<key>NSExtensionMainStoryboard</key>
-		<string>PhotoEditingViewController</string>
+		<string>SuperRes.PhotoEditingViewController</string>
 	</dict>
 </dict>
 </plist>
