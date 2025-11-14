@@ -15,7 +15,7 @@ struct ContentView: View {
                 .font(.system(size: 60))
                 .foregroundStyle(.blue)
             
-            Text("SuperRes Photo Extension")
+            Text("SuperRes")
                 .font(.title)
                 .fontWeight(.bold)
             
@@ -48,7 +48,7 @@ struct ContentView: View {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
-                    Text("Choose SuperRes Extension")
+                    Text("Choose SuperRes")
                 }
                 
                 HStack {
