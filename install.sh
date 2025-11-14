@@ -70,5 +70,12 @@ osascript -e 'try
     tell application "Photos" to quit
 end try' >/dev/null 2>&1 || true
 
-echo "✅ Installed. Launch Photos and try the extension."
-echo "ℹ️  Tip: If Photos still shows stale UI, bump the extension CFBundleVersion each build (add a Run Script phase) or run this script again."
+if [[ -z "${NO_AUTO_LAUNCH:-}" || "${NO_AUTO_LAUNCH}" == "0" || "${NO_AUTO_LAUNCH}" == "false" ]]; then
+    echo "🚀 Launching Photos..."
+    open -a Photos || echo "⚠️ Could not launch Photos automatically."
+else
+    echo "🚀 Skipping auto-launch of Photos (NO_AUTO_LAUNCH set)."
+fi
+
+echo "✅ Installed. Extension should be fresh in Photos."
+echo "ℹ️  Tip: If Photos still shows stale UI, bump the extension CFBundleVersion each build (Run Script phase) or re-run this script. Set NO_AUTO_LAUNCH=1 to disable auto-launch."
