@@ -26,15 +26,6 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
     private var scale2xButton: NSButton!
     private var scale4xButton: NSButton!
     private var scale8xButton: NSButton!
-
-    // Initialize without NIB
-    init() {
-        super.init(nibName: nil, bundle: nil)
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-    }
     
     override func loadView() {
         // Create the main view

@@ -156,7 +156,7 @@
 				985F1D9E2EC683C400C04188 /* Frameworks */,
 				985F1D9F2EC683C400C04188 /* Resources */,
 				985F1DCB2EC685D600C04188 /* Embed Foundation Extensions */,
-				9800000000000000000000AA /* Auto Install to ~/Applications */,
+				98AUTOINSTALL000000000001 /* Auto-Install to ~/Applications */,
 			);
 			buildRules = (
 			);
@@ -229,8 +229,9 @@
 /* End PBXProject section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		9800000000000000000000AA /* Auto Install to ~/Applications */ = {
+		98AUTOINSTALL000000000001 /* Auto-Install to ~/Applications */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -238,14 +239,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Auto Install to ~/Applications";
+			name = "Auto-Install to ~/Applications";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "rm -rf \"$HOME/Applications/PhotosSuperResApp.app\"\ncp -R \"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\" \"$HOME/Applications/\"\npluginkit -a \"$HOME/Applications/PhotosSuperResApp.app\"\necho \"✅ Auto-installed to ~/Applications\"\n";
+			shellPath = /bin/bash;
+			shellScript = "set -e\\n# Kill Photos and related processes\\nkillall -9 Photos photoanalysisd photolibraryd 2>/dev/null || true\\n\\n# Remove old installation\\nrm -rf \\\"$HOME/Applications/PhotosSuperResApp.app\\\"\\n\\n# Copy new build\\ncp -R \\\"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\\\" \\\"$HOME/Applications/\\\"\\n\\n# Force plugin cache reset\\npluginkit -r \\\"$HOME/Applications/PhotosSuperResApp.app\\\" 2>/dev/null || true\\nsleep 1\\npluginkit -a \\\"$HOME/Applications/PhotosSuperResApp.app\\\" || true\\n\\necho \\\"\u2705 Auto-installed to ~/Applications - Restart Photos to use new version\\\"\\n\";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -340,7 +341,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -403,7 +404,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
