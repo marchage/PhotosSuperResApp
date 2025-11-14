@@ -12,12 +12,26 @@ BUILT_APP="$PRODUCTS_DIR/$APP_NAME"
 INSTALL_PATH="$HOME/Applications"
 
 echo "🚧 Building $SCHEME ($CONFIGURATION) to $DERIVED_DATA_PATH..."
-xcrun xcodebuild -project "$PROJECT_PATH" \
-    -scheme "$SCHEME" \
-    -configuration "$CONFIGURATION" \
-    -derivedDataPath "$DERIVED_DATA_PATH" \
-    -destination 'platform=macOS' \
-    build | xcpretty || true
+if command -v xcpretty >/dev/null 2>&1; then
+    xcrun xcodebuild -project "$PROJECT_PATH" \
+        -scheme "$SCHEME" \
+        -configuration "$CONFIGURATION" \
+        -derivedDataPath "$DERIVED_DATA_PATH" \
+        -destination 'platform=macOS' \
+        -allowProvisioningUpdates \
+        build | xcpretty
+else
+    echo "ℹ️  xcpretty not found; showing raw xcodebuild output. To install: gem install xcpretty"
+    xcrun xcodebuild -project "$PROJECT_PATH" \
+        -scheme "$SCHEME" \
+        -configuration "$CONFIGURATION" \
+        -derivedDataPath "$DERIVED_DATA_PATH" \
+        -destination 'platform=macOS' \
+        -allowProvisioningUpdates \
+        build
+fi
+
+echo "ℹ️  If you see 'Your session has expired. Please log in.', open Xcode > Settings… > Accounts and sign in, then re-run this script."
 
 if [[ ! -d "$BUILT_APP" ]]; then
     echo "🔎 Falling back to search in default DerivedData..."
