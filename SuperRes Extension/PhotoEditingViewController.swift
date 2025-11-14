@@ -48,26 +48,60 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
     }
     
     private func setupProgressUI() {
+        // Create a container for the top controls
+        let controlsContainer = NSView()
+        controlsContainer.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(controlsContainer)
+        
         // Add scale selector label
         let scaleLabel = NSTextField(labelWithString: "Scale:")
         scaleLabel.translatesAutoresizingMaskIntoConstraints = false
         scaleLabel.alignment = .right
         scaleLabel.font = .systemFont(ofSize: 12)
-        view.addSubview(scaleLabel)
+        controlsContainer.addSubview(scaleLabel)
         
-        // Add radio buttons for scale selection
-        scale2xButton = NSButton(radioButtonWithTitle: "2x", target: self, action: #selector(scaleChanged))
+        // Add segmented control instead of radio buttons
+        scale2xButton = NSButton(title: "2×", target: self, action: #selector(scaleChanged))
         scale2xButton.translatesAutoresizingMaskIntoConstraints = false
+        scale2xButton.bezelStyle = .rounded
+        scale2xButton.setButtonType(.pushOnPushOff)
         scale2xButton.state = .on
-        view.addSubview(scale2xButton)
+        controlsContainer.addSubview(scale2xButton)
         
-        scale4xButton = NSButton(radioButtonWithTitle: "4x", target: self, action: #selector(scaleChanged))
+        scale4xButton = NSButton(title: "4×", target: self, action: #selector(scaleChanged))
         scale4xButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scale4xButton)
+        scale4xButton.bezelStyle = .rounded
+        scale4xButton.setButtonType(.pushOnPushOff)
+        controlsContainer.addSubview(scale4xButton)
         
-        scale8xButton = NSButton(radioButtonWithTitle: "8x", target: self, action: #selector(scaleChanged))
+        scale8xButton = NSButton(title: "8×", target: self, action: #selector(scaleChanged))
         scale8xButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scale8xButton)
+        scale8xButton.bezelStyle = .rounded
+        scale8xButton.setButtonType(.pushOnPushOff)
+        controlsContainer.addSubview(scale8xButton)
+        
+        // Add apply button
+        applyButton = NSButton(title: "Generate Preview", target: self, action: #selector(generatePreview))
+        applyButton.translatesAutoresizingMaskIntoConstraints = false
+        applyButton.bezelStyle = .rounded
+        controlsContainer.addSubview(applyButton)
+        
+        // Add status label
+        statusLabel = NSTextField(labelWithString: "Ready - Click 'Generate Preview' or 'Done' to process")
+        statusLabel.translatesAutoresizingMaskIntoConstraints = false
+        statusLabel.alignment = .center
+        statusLabel.font = .systemFont(ofSize: 11)
+        statusLabel.isEditable = false
+        statusLabel.isBordered = false
+        statusLabel.backgroundColor = .clear
+        controlsContainer.addSubview(statusLabel)
+        
+        // Add progress indicator
+        progressIndicator = NSProgressIndicator()
+        progressIndicator.style = .spinning
+        progressIndicator.translatesAutoresizingMaskIntoConstraints = false
+        progressIndicator.isHidden = true
+        controlsContainer.addSubview(progressIndicator)
         
         // Add preview image view
         previewImageView = NSImageView()
@@ -77,68 +111,62 @@ class PhotoEditingViewController: NSViewController, PHContentEditingController {
         previewImageView.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
         view.addSubview(previewImageView)
         
-        // Add apply button
-        applyButton = NSButton(title: "Generate Preview", target: self, action: #selector(generatePreview))
-        applyButton.translatesAutoresizingMaskIntoConstraints = false
-        applyButton.bezelStyle = .rounded
-        view.addSubview(applyButton)
-        
-        // Add progress indicator
-        progressIndicator = NSProgressIndicator()
-        progressIndicator.style = .spinning
-        progressIndicator.translatesAutoresizingMaskIntoConstraints = false
-        progressIndicator.isHidden = true
-        view.addSubview(progressIndicator)
-        
-        // Add status label
-        statusLabel = NSTextField(labelWithString: "Ready - Click 'Generate Preview' or 'Done' to process")
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusLabel.alignment = .center
-        statusLabel.font = .systemFont(ofSize: 12)
-        statusLabel.isEditable = false
-        statusLabel.isBordered = false
-        statusLabel.backgroundColor = .clear
-        view.addSubview(statusLabel)
-        
         // Layout constraints
         NSLayoutConstraint.activate([
-            scaleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 12),
-            scaleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            scaleLabel.widthAnchor.constraint(equalToConstant: 50),
+            // Pin controls container to top with fixed height
+            controlsContainer.topAnchor.constraint(equalTo: view.topAnchor),
+            controlsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            controlsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            controlsContainer.heightAnchor.constraint(equalToConstant: 80),
+            
+            // Controls within container
+            scaleLabel.topAnchor.constraint(equalTo: controlsContainer.topAnchor, constant: 12),
+            scaleLabel.leadingAnchor.constraint(equalTo: controlsContainer.leadingAnchor, constant: 20),
+            scaleLabel.widthAnchor.constraint(equalToConstant: 45),
             
             scale2xButton.centerYAnchor.constraint(equalTo: scaleLabel.centerYAnchor),
             scale2xButton.leadingAnchor.constraint(equalTo: scaleLabel.trailingAnchor, constant: 8),
+            scale2xButton.widthAnchor.constraint(equalToConstant: 50),
             
             scale4xButton.centerYAnchor.constraint(equalTo: scaleLabel.centerYAnchor),
-            scale4xButton.leadingAnchor.constraint(equalTo: scale2xButton.trailingAnchor, constant: 8),
+            scale4xButton.leadingAnchor.constraint(equalTo: scale2xButton.trailingAnchor, constant: 4),
+            scale4xButton.widthAnchor.constraint(equalToConstant: 50),
             
             scale8xButton.centerYAnchor.constraint(equalTo: scaleLabel.centerYAnchor),
-            scale8xButton.leadingAnchor.constraint(equalTo: scale4xButton.trailingAnchor, constant: 8),
+            scale8xButton.leadingAnchor.constraint(equalTo: scale4xButton.trailingAnchor, constant: 4),
+            scale8xButton.widthAnchor.constraint(equalToConstant: 50),
             
             applyButton.centerYAnchor.constraint(equalTo: scaleLabel.centerYAnchor),
-            applyButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            applyButton.trailingAnchor.constraint(equalTo: controlsContainer.trailingAnchor, constant: -20),
             
-            statusLabel.topAnchor.constraint(equalTo: scaleLabel.bottomAnchor, constant: 12),
-            statusLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+            statusLabel.topAnchor.constraint(equalTo: scaleLabel.bottomAnchor, constant: 10),
+            statusLabel.centerXAnchor.constraint(equalTo: controlsContainer.centerXAnchor),
+            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: controlsContainer.leadingAnchor, constant: 20),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: controlsContainer.trailingAnchor, constant: -20),
             
-            progressIndicator.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 8),
-            progressIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            progressIndicator.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 6),
+            progressIndicator.centerXAnchor.constraint(equalTo: controlsContainer.centerXAnchor),
             
-            previewImageView.topAnchor.constraint(equalTo: progressIndicator.bottomAnchor, constant: 12),
+            // Image view fills remaining space below controls
+            previewImageView.topAnchor.constraint(equalTo: controlsContainer.bottomAnchor, constant: 8),
             previewImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             previewImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             previewImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20)
         ])
     }
     
-    @objc private func scaleChanged() {
-        if scale2xButton.state == .on {
+    @objc private func scaleChanged(_ sender: NSButton) {
+        // Implement toggle button group behavior
+        scale2xButton.state = .off
+        scale4xButton.state = .off
+        scale8xButton.state = .off
+        sender.state = .on
+        
+        if sender == scale2xButton {
             scaleMultiplier = 2
-        } else if scale4xButton.state == .on {
+        } else if sender == scale4xButton {
             scaleMultiplier = 4
-        } else if scale8xButton.state == .on {
+        } else if sender == scale8xButton {
             scaleMultiplier = 8
         }
     }

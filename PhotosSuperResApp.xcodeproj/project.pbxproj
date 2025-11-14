@@ -156,6 +156,7 @@
 				985F1D9E2EC683C400C04188 /* Frameworks */,
 				985F1D9F2EC683C400C04188 /* Resources */,
 				985F1DCB2EC685D600C04188 /* Embed Foundation Extensions */,
+				9800000000000000000000AA /* Auto Install to ~/Applications */,
 			);
 			buildRules = (
 			);
@@ -226,6 +227,27 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		9800000000000000000000AA /* Auto Install to ~/Applications */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Auto Install to ~/Applications";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "rm -rf \"$HOME/Applications/PhotosSuperResApp.app\"\ncp -R \"${BUILT_PRODUCTS_DIR}/PhotosSuperResApp.app\" \"$HOME/Applications/\"\npluginkit -a \"$HOME/Applications/PhotosSuperResApp.app\"\necho \"✅ Auto-installed to ~/Applications\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
 		985F1D9F2EC683C400C04188 /* Resources */ = {
